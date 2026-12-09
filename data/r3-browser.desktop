@@ -3,7 +3,7 @@ Version=1.0
 Type=Application
 Name=R3 Browser
 GenericName=Web Browser
-Comment=Browse the web (Firefox-based, supports all Firefox add-ons)
+Comment=Browse the web
 Exec=r3-browser %u
 Icon=r3-browser
 Terminal=false
@@ -11,7 +11,7 @@ StartupNotify=true
 StartupWMClass=r3-browser
 Categories=Network;WebBrowser;
 MimeType=text/html;text/xml;application/xhtml+xml;application/vnd.mozilla.xul+xml;x-scheme-handler/http;x-scheme-handler/https;application/pdf;
-Keywords=web;internet;browser;firefox;
+Keywords=web;internet;browser;
 Actions=new-window;new-private-window;
 
 [Desktop Action new-window]

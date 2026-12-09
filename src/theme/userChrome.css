@@ -32,3 +32,7 @@
 .tab-label[selected] { color: var(--r3-green) !important; }
 #tabbrowser-tabs .tab-loading-burst, .tab-throbber[busy]::before { fill: var(--r3-green) !important; }
 #urlbar[focused] > #urlbar-background { box-shadow: 0 0 0 1px var(--r3-green), 0 0 8px rgba(57,255,20,.35) !important; }
+/* Branding: no Firefox View, Firefox account button or "About Firefox" */
+#firefox-view-button, #fxa-toolbar-menu-button,
+#aboutName, #appMenu_aboutName, #appMenu-fxa-status2, #appMenu-fxa-separator,
+#appMenu-moreFromMozilla, #appMenu-whatsnew-button { display: none !important; }

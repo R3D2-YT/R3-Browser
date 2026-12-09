@@ -23,6 +23,12 @@ Command line:
     r3update.py [--app-dir DIR] check     print what is available
     r3update.py [--app-dir DIR] apply     install the update (asks first on a tty)
     r3update.py [--app-dir DIR] notify    background check; GTK prompt if newer
+    r3update.py [--app-dir DIR] deps      list missing dependencies (exit 1 if any)
+
+app.json may also list "requires": [{"import": "libarchive"} or
+{"gi": "WebKit", "version": "6.0"}, plus package names per package manager:
+"pacman", "apt", "dnf", and "optional": true for features that degrade
+gracefully]. install.sh and the apps use it to explain what is missing.
 """
 from __future__ import annotations
 
@@ -68,6 +74,90 @@ def package_manager() -> str:
         if shutil.which(probe):
             return pm
     return ""
+
+
+# ---------------------------------------------------------------- dependencies
+
+INSTALL_CMD = {"pacman": "sudo pacman -S --needed", "apt": "sudo apt install", "dnf": "sudo dnf install"}
+
+
+def _dep_present(dep: dict) -> bool:
+    import importlib
+    if "gi" in dep:
+        try:
+            import gi
+            if dep.get("version"):
+                gi.require_version(dep["gi"], dep["version"])
+            importlib.import_module("gi.repository." + dep["gi"])
+            return True
+        except (ImportError, ValueError):
+            return False
+    try:
+        importlib.import_module(dep["import"])
+        return True
+    except ImportError:
+        return False
+
+
+def missing_deps(app_dir: str = HERE, optional: bool = True) -> list:
+    """Dependencies from app.json's "requires" that cannot be imported."""
+    try:
+        with open(os.path.join(app_dir, "app.json")) as f:
+            reqs = json.load(f).get("requires", [])
+    except (OSError, ValueError):
+        return []
+    return [d for d in reqs if (optional or not d.get("optional")) and not _dep_present(d)]
+
+
+def deps_message(missing: list) -> str:
+    """Human-readable explanation with the install command for this system."""
+    if not missing:
+        return ""
+    pm = package_manager()
+    names = [d.get(pm) for d in missing]
+    lines = []
+    for d in missing:
+        what = d.get("gi") and f"{d['gi']} {d.get('version', '')}".strip() or d.get("import")
+        note = f" ({d['why']})" if d.get("why") else ""
+        lines.append(f"  - {what}{note}")
+    msg = "Missing dependencies:\n" + "\n".join(lines)
+    if pm in INSTALL_CMD and all(names):
+        msg += "\n\nInstall them with:\n  " + INSTALL_CMD[pm] + " " + " ".join(dict.fromkeys(names))
+    else:
+        alt = sorted({d.get("pacman", "") for d in missing} - {""})
+        if alt:
+            msg += "\n\nOn Arch Linux the packages are: " + " ".join(alt)
+    return msg
+
+
+def require_deps(app_dir: str = HERE, app_name: str = "") -> None:
+    """Exit with a clear message (a dialog when GTK works) if a required dependency is missing."""
+    missing = missing_deps(app_dir, optional=False)
+    if not missing:
+        return
+    msg = deps_message(missing)
+    print(f"{app_name}: {msg}", file=sys.stderr)
+    try:
+        import gi
+        gi.require_version("Gtk", "4.0")
+        gi.require_version("Adw", "1")
+        from gi.repository import Adw
+        app = Adw.Application(application_id=None)
+
+        def activate(app):
+            app.hold()  # no main window; keep running while the dialog is open
+            dlg = Adw.AlertDialog(heading=f"{app_name or 'This app'} cannot start", body=msg)
+            dlg.add_response("close", "Close")
+            dlg.connect("response", lambda *_: app.quit())
+            dlg.connect("closed", lambda *_: app.quit())
+            dlg.present(None)
+
+        app.connect("activate", activate)
+        app.run([])
+    except (ImportError, ValueError):
+        if shutil.which("notify-send"):
+            subprocess.run(["notify-send", "-u", "critical", f"{app_name} cannot start", msg])
+    sys.exit(1)
 
 
 @dataclass
@@ -438,9 +528,13 @@ def main(argv=None):
     import argparse
     p = argparse.ArgumentParser(description="Check for and install updates of an R3 app.")
     p.add_argument("--app-dir", default=HERE)
-    p.add_argument("command", choices=["check", "apply", "notify"])
+    p.add_argument("command", choices=["check", "apply", "notify", "deps"])
     p.add_argument("--force", action="store_true", help="check even if a check ran recently")
     a = p.parse_args(argv)
+    if a.command == "deps":
+        missing = missing_deps(a.app_dir)
+        print(deps_message(missing) or "All dependencies are installed.")
+        return 1 if any(not d.get("optional") for d in missing) else 0
     up = Updater(a.app_dir)
 
     if a.command == "notify":

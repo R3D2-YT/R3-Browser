@@ -1,5 +1,5 @@
 #!/bin/sh
-# R3 Browser — Firefox with the R3 theme, privacy defaults and its own profile.
+# R3 Browser — the R3 web browser: theme, privacy defaults and its own profile.
 # It runs your distribution's Firefox, so every Firefox add-on works, and it
 # never touches your normal Firefox profile.
 #
@@ -49,6 +49,18 @@ esac
 if [ ! -f "$PROFILE/prefs.js" ]; then
   mkdir -p "$PROFILE"
   sed "s|@START_PAGE@|file://$APP_DIR/theme/start.html|" "$APP_DIR/theme/prefs.js" >"$PROFILE/prefs.js"
+fi
+# After an R3 Browser update: refresh the theme and add any new default
+# preferences (preferences you have already set are left alone)
+VERSION="$(cat "$APP_DIR/VERSION")"
+STAMP="$PROFILE/.r3-browser-version"
+if [ "$(cat "$STAMP" 2>/dev/null)" != "$VERSION" ]; then
+  sed -n 's/^user_pref("\([^"]*\)".*/\1/p' "$APP_DIR/theme/prefs.js" | while read -r name; do
+    grep -qF "user_pref(\"$name\"" "$PROFILE/prefs.js" ||
+      grep -F "user_pref(\"$name\"" "$APP_DIR/theme/prefs.js" | sed "s|@START_PAGE@|file://$APP_DIR/theme/start.html|" >>"$PROFILE/prefs.js"
+  done
+  RESET=1
+  echo "$VERSION" >"$STAMP"
 fi
 if [ ! -d "$PROFILE/chrome" ] || [ "$RESET" = 1 ]; then
   mkdir -p "$PROFILE/chrome"

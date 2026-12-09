@@ -4,7 +4,7 @@
   "entry": "r3-browser",
   "repo": "R3D2-YT/R3-Browser",
   "package": "r3-browser",
-  "summary": "Firefox-based web browser with the R3 theme; every Firefox add-on works",
-  "description": "R3 Browser runs your distribution's Firefox with a black, grey and electric green theme, privacy defaults and its own profile. Because it is Firefox, every Firefox add-on works.",
+  "summary": "Web browser with the R3 theme, privacy defaults and full add-on support",
+  "description": "R3 Browser is a web browser with a black, grey and electric green theme, privacy defaults and its own profile. It is built on the Firefox engine installed on your system, so every add-on from addons.mozilla.org works.",
   "deb_depends": "firefox | firefox-esr, python3"
 }

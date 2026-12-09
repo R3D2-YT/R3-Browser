@@ -66,6 +66,11 @@ cp "data/$ID.svg" "$ICONS/$ID.svg"
 refresh_caches
 
 echo "$NAME $(cat src/VERSION) installed to $PREFIX"
+if [ -z "$DESTDIR" ]; then
+  if deps="$(python3 src/r3update.py deps 2>&1)"; then ok=1; else ok=0; fi
+  case "$deps" in Missing*) echo; echo "$deps" ;; esac
+  [ "$ok" = 1 ] || echo "WARNING: $NAME will not start until the missing dependencies are installed."
+fi
 if [ -z "$DESTDIR" ] && [ "$PREFIX" = "$HOME/.local" ]; then
   case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) echo "Note: add ~/.local/bin to PATH to run '$ID' from a terminal." ;; esac
 fi

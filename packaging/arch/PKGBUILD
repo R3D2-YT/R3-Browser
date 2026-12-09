@@ -1,6 +1,6 @@
 # Maintainer: R3D2-YT <https://github.com/R3D2-YT>
 pkgname=r3-browser
-pkgver=1.0.0
+pkgver=1.0.1
 pkgrel=1
 pkgdesc="Firefox-based web browser with the R3 theme; every Firefox add-on works"
 arch=('any')
@@ -12,7 +12,7 @@ optdepends=('python-gobject: update prompt window'
             'libnotify: update notifications without GTK'
             'polkit: install self-updates')
 source=("$pkgname-$pkgver.tar.gz::$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
-sha256sums=('272264ba12d48d2ab7bd4a620c832f12c5ba56e64b8d53a846a888207f7ed565')
+sha256sums=('7314d95689887c00a75048c105e62290e5e40b798a5eb43a95403d47f7680fcd')
 
 package() {
   cd "$pkgname-$pkgver"

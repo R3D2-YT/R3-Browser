@@ -10,3 +10,8 @@
     --newtab-background-color: #0a0a0a !important;
   }
 }
+/* Branding: no Firefox logo/wordmark on the new tab and private-window pages */
+@-moz-document url("about:newtab"), url("about:home"), url("about:privatebrowsing") {
+  .logo-and-wordmark-wrapper, .logo-and-wordmark, .wordmark, .search-inner-wrapper .logo,
+  .promo, .private-browsing-promo { display: none !important; }
+}
