@@ -1,0 +1,34 @@
+/* R3 Browser chrome theme — black / grey / electric green */
+:root {
+  --r3-black: #0a0a0a;
+  --r3-grey: #161616;
+  --r3-grey-2: #242424;
+  --r3-green: #39ff14;
+  --r3-text: #e6e6e6;
+  --toolbar-bgcolor: var(--r3-grey) !important;
+  --toolbar-color: var(--r3-text) !important;
+  --lwt-accent-color: var(--r3-black) !important;
+  --lwt-text-color: var(--r3-text) !important;
+  --tab-selected-bgcolor: var(--r3-grey-2) !important;
+  --toolbar-field-background-color: var(--r3-black) !important;
+  --toolbar-field-focus-background-color: var(--r3-black) !important;
+  --toolbar-field-color: var(--r3-text) !important;
+  --toolbar-field-focus-border-color: var(--r3-green) !important;
+  --focus-outline-color: var(--r3-green) !important;
+  --urlbarView-highlight-background: #22b80c !important;
+  --urlbarView-highlight-color: #000 !important;
+  --arrowpanel-background: var(--r3-grey) !important;
+  --arrowpanel-color: var(--r3-text) !important;
+  --button-primary-bgcolor: #22b80c !important;
+  --button-primary-hover-bgcolor: var(--r3-green) !important;
+  --button-primary-color: #000 !important;
+  accent-color: var(--r3-green) !important;
+}
+#navigator-toolbox { background-color: var(--r3-black) !important; border-bottom: 1px solid #2a2a2a !important; }
+.tab-background[selected] {
+  background: var(--r3-grey-2) !important;
+  box-shadow: inset 0 -2px 0 var(--r3-green) !important;
+}
+.tab-label[selected] { color: var(--r3-green) !important; }
+#tabbrowser-tabs .tab-loading-burst, .tab-throbber[busy]::before { fill: var(--r3-green) !important; }
+#urlbar[focused] > #urlbar-background { box-shadow: 0 0 0 1px var(--r3-green), 0 0 8px rgba(57,255,20,.35) !important; }

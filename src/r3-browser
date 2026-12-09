@@ -1,0 +1,64 @@
+#!/bin/sh
+# R3 Browser — Firefox with the R3 theme, privacy defaults and its own profile.
+# It runs your distribution's Firefox, so every Firefox add-on works, and it
+# never touches your normal Firefox profile.
+#
+#   r3-browser [firefox options] [URL]
+#   r3-browser --update         install a new R3 Browser release
+#   r3-browser --check-update   only check for one
+#   r3-browser --reset-theme    put the R3 theme files back into the profile
+#   r3-browser --version
+set -u
+SELF="$(readlink -f "$0")"
+APP_DIR="$(dirname "$SELF")"
+PROFILE="${R3_BROWSER_PROFILE:-${XDG_DATA_HOME:-$HOME/.local/share}/r3-browser/default}"
+
+complain() {
+  echo "r3-browser: $1" >&2
+  command -v notify-send >/dev/null 2>&1 && notify-send -a "R3 Browser" -i r3-browser "R3 Browser" "$1"
+  exit 1
+}
+
+find_firefox() {
+  if [ -n "${R3_FIREFOX:-}" ]; then echo "$R3_FIREFOX"; return 0; fi
+  for c in /usr/lib/firefox/firefox /usr/lib64/firefox/firefox /usr/lib/firefox-esr/firefox-esr \
+           /opt/firefox/firefox /usr/local/lib/firefox/firefox; do
+    [ -x "$c" ] && { echo "$c"; return 0; }
+  done
+  for n in firefox firefox-esr; do
+    p="$(command -v "$n" 2>/dev/null)" && { echo "$p"; return 0; }
+  done
+  return 1
+}
+
+RESET=0
+case "${1:-}" in
+  --version) echo "R3 Browser $(cat "$APP_DIR/VERSION")"; exit 0 ;;
+  --update) exec python3 "$APP_DIR/r3update.py" --app-dir "$APP_DIR" apply ;;
+  --check-update) exec python3 "$APP_DIR/r3update.py" --app-dir "$APP_DIR" check --force ;;
+  --reset-theme) RESET=1; shift ;;
+esac
+
+FIREFOX="$(find_firefox)" || complain "Firefox is not installed. Install Firefox from your distribution, then start R3 Browser again."
+case "$FIREFOX" in
+  /snap/*) complain "The Snap version of Firefox cannot use R3 Browser's profile. Install Firefox from Mozilla's .deb repository or your distribution's package." ;;
+esac
+
+# First run: create the profile with R3 defaults (only once, so your own
+# settings are kept afterwards)
+if [ ! -f "$PROFILE/prefs.js" ]; then
+  mkdir -p "$PROFILE"
+  sed "s|@START_PAGE@|file://$APP_DIR/theme/start.html|" "$APP_DIR/theme/prefs.js" >"$PROFILE/prefs.js"
+fi
+if [ ! -d "$PROFILE/chrome" ] || [ "$RESET" = 1 ]; then
+  mkdir -p "$PROFILE/chrome"
+  cp "$APP_DIR/theme/userChrome.css" "$APP_DIR/theme/userContent.css" "$PROFILE/chrome/"
+fi
+
+# Look for a new R3 Browser release (at most once a day, in the background)
+if command -v python3 >/dev/null 2>&1; then
+  (python3 "$APP_DIR/r3update.py" --app-dir "$APP_DIR" notify >/dev/null 2>&1 &)
+fi
+
+export MOZ_APP_REMOTINGNAME=r3-browser
+exec "$FIREFOX" --name r3-browser --class r3-browser --profile "$PROFILE" "$@"

@@ -1,0 +1,21 @@
+# Maintainer: R3D2-YT <https://github.com/R3D2-YT>
+pkgname=r3-browser
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Firefox-based web browser with the R3 theme; every Firefox add-on works"
+arch=('any')
+url="https://github.com/R3D2-YT/R3-Browser"
+license=('GPL-3.0-or-later')
+depends=('firefox' 'python')
+optdepends=('python-gobject: update prompt window'
+            'libadwaita: update prompt window'
+            'libnotify: update notifications without GTK'
+            'polkit: install self-updates')
+source=("$pkgname-$pkgver.tar.gz::$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
+sha256sums=('272264ba12d48d2ab7bd4a620c832f12c5ba56e64b8d53a846a888207f7ed565')
+
+package() {
+  cd "$pkgname-$pkgver"
+  DESTDIR="$pkgdir" PREFIX=/usr sh install.sh
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

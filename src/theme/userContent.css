@@ -1,0 +1,12 @@
+/* Dark about: pages and new tab, green accents */
+@-moz-document url-prefix("about:") {
+  :root {
+    --in-content-page-background: #0a0a0a !important;
+    --in-content-box-background: #161616 !important;
+    --in-content-primary-button-background: #22b80c !important;
+    --in-content-primary-button-background-hover: #39ff14 !important;
+    --in-content-primary-button-text-color: #000 !important;
+    --in-content-accent-color: #39ff14 !important;
+    --newtab-background-color: #0a0a0a !important;
+  }
+}

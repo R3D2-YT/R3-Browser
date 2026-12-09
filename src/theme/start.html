@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>R3 Browser</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: radial-gradient(circle at 50% 40%, #242424, #0a0a0a 70%); color: #e6e6e6; font-family: system-ui, sans-serif; }
+  main { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 28px; }
+  h1 { margin: 0; font-size: 44px; letter-spacing: .08em; }
+  h1 span { color: #39ff14; text-shadow: 0 0 18px rgba(57,255,20,.55); }
+  form { width: min(640px, 90vw); }
+  input { width: 100%; box-sizing: border-box; padding: 14px 20px; font-size: 18px; border-radius: 28px; border: 1px solid #3a3a3a; background: #0a0a0a; color: #e6e6e6; outline: none; }
+  input:focus { border-color: #39ff14; box-shadow: 0 0 12px rgba(57,255,20,.35); }
+  nav { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  nav a { color: #e6e6e6; text-decoration: none; padding: 10px 18px; background: #161616; border: 1px solid #2a2a2a; border-radius: 10px; }
+  nav a:hover { border-color: #39ff14; color: #39ff14; }
+  footer { position: fixed; bottom: 14px; width: 100%; text-align: center; color: #777; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>R3 <span>Browser</span></h1>
+  <form action="https://duckduckgo.com/" method="get">
+    <input name="q" placeholder="Search the web" autofocus autocomplete="off">
+  </form>
+  <nav>
+    <a href="https://addons.mozilla.org/firefox/">Add-ons</a>
+    <a href="https://www.wikipedia.org/">Wikipedia</a>
+    <a href="https://github.com/R3D2-YT/R3-Browser">R3 Browser</a>
+  </nav>
+</main>
+<footer>R3 Browser runs Mozilla Firefox, so every Firefox add-on works.</footer>
+</body>
+</html>
