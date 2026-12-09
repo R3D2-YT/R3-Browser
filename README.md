@@ -66,8 +66,13 @@ Download `r3-browser-<version>.tar.gz`, unpack it and run the installer:
 tar xf r3-browser-*.tar.gz && cd r3-browser-*/
 ./install.sh                 # for your account (~/.local)
 sudo ./install.sh --system   # or for everyone (/usr/local)
-./install.sh --uninstall     # remove it again
+./uninstall.sh               # remove it again (--purge also deletes your data)
 ```
+
+If you have deleted the download folder, the uninstaller is also installed
+with the app: `~/.local/lib/r3-browser/uninstall.sh` (or
+`sudo /usr/local/lib/r3-browser/uninstall.sh` for `--system`). Installed with
+pacman or apt? Remove it with `sudo pacman -R r3-browser` or `sudo apt remove r3-browser`.
 
 ### From source
 

@@ -12,7 +12,7 @@ optdepends=('python-gobject: update prompt window'
             'libnotify: update notifications without GTK'
             'polkit: install self-updates')
 source=("$pkgname-$pkgver.tar.gz::$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
-sha256sums=('7314d95689887c00a75048c105e62290e5e40b798a5eb43a95403d47f7680fcd')
+sha256sums=('75564a5052419a4be0fd18a9be40b79818ad0051d13c2a698801342d948a95d8')
 
 package() {
   cd "$pkgname-$pkgver"

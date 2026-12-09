@@ -20,7 +20,7 @@ trap 'rm -rf -- "$STAGE"' EXIT
 
 # 1. universal tarball
 mkdir "$STAGE/$ID-$VER"
-cp -R src data install.sh README.md LICENSE "$STAGE/$ID-$VER/"
+cp -R src data install.sh uninstall.sh README.md LICENSE "$STAGE/$ID-$VER/"
 find "$STAGE" -name __pycache__ -type d -prune -exec rm -rf {} +
 tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$SOURCE_DATE_EPOCH" \
   -C "$STAGE" -cf - "$ID-$VER" | gzip -n -9 >"$DIST/$ID-$VER.tar.gz"

@@ -3,7 +3,7 @@
 #
 #   ./install.sh                 install for your account (~/.local)
 #   sudo ./install.sh --system   install for everyone (/usr/local)
-#   ./install.sh --uninstall     remove it again (add --system if needed)
+#   ./uninstall.sh               remove it again (add --system if needed)
 #
 # PREFIX and DESTDIR are honoured (packagers: DESTDIR=pkg PREFIX=/usr).
 # The app updates itself from GitHub; see README.md.
@@ -11,15 +11,20 @@ set -eu
 cd "$(dirname "$0")"
 
 SYSTEM=0
-UNINSTALL=0
 for arg in "$@"; do
   case "$arg" in
     --system) SYSTEM=1 ;;
-    --uninstall) UNINSTALL=1 ;;
+    --uninstall|--purge) ;;
     -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
     *) echo "unknown option: $arg" >&2; exit 2 ;;
   esac
 done
+
+# Kept for compatibility: ./install.sh --uninstall [--system] [--purge]
+case " $* " in *" --uninstall "*)
+  set -- $(printf '%s\n' "$@" | grep -vx -- --uninstall)
+  exec sh ./uninstall.sh "$@" ;;
+esac
 
 meta() { python3 -c "import json,sys; print(json.load(open('src/app.json'))[sys.argv[1]])" "$1"; }
 ID="$(meta id)"
@@ -41,19 +46,12 @@ refresh_caches() {
   command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q -t "$PREFIX/share/icons/hicolor" 2>/dev/null || true
 }
 
-if [ "$UNINSTALL" = 1 ]; then
-  rm -rf "$LIB"
-  rm -f "$BIN" "$APPS/$ID.desktop" "$ICONS/$ID.svg"
-  refresh_caches
-  echo "$NAME removed from $PREFIX"
-  exit 0
-fi
-
 rm -rf "$LIB"
 mkdir -p "$LIB" "$(dirname "$BIN")" "$APPS" "$ICONS"
 cp -R src/. "$LIB/"
 find "$LIB" -name __pycache__ -type d -prune -exec rm -rf {} +
-chmod 755 "$LIB/$ENTRY" "$LIB/r3update.py"
+cp uninstall.sh "$LIB/uninstall.sh"
+chmod 755 "$LIB/$ENTRY" "$LIB/r3update.py" "$LIB/uninstall.sh"
 ln -sf "$PREFIX/lib/$ID/$ENTRY" "$BIN"
 
 # Desktop entry: use an absolute path unless installed into /usr
@@ -66,6 +64,7 @@ cp "data/$ID.svg" "$ICONS/$ID.svg"
 refresh_caches
 
 echo "$NAME $(cat src/VERSION) installed to $PREFIX"
+[ -n "$DESTDIR" ] || echo "To remove it later, run: $PREFIX/lib/$ID/uninstall.sh"
 if [ -z "$DESTDIR" ]; then
   if deps="$(python3 src/r3update.py deps 2>&1)"; then ok=1; else ok=0; fi
   case "$deps" in Missing*) echo; echo "$deps" ;; esac
