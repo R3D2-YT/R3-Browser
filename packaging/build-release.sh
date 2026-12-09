@@ -11,7 +11,9 @@ ROOT="$PWD"
 ID="$(python3 -c "import json;print(json.load(open('src/app.json'))['id'])")"
 VER="$(cat src/VERSION)"
 DIST="$ROOT/dist"
-export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct 2>/dev/null || date +%s)}"
+# Date the files by the last commit that changed what goes into the tarball, so
+# committing the updated PKGBUILD checksum does not change the tarball again.
+export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct -- src data install.sh uninstall.sh README.md LICENSE 2>/dev/null || date +%s)}"
 
 rm -rf "$DIST"
 mkdir -p "$DIST"
